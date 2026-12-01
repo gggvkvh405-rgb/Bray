@@ -44,11 +44,11 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/arena/f944c286-bray'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.35
+          tag_name: v1.0.36
           target_commitish: ${{ github.sha }}
-          name: ByAzen 1.0.35 — Фото, сайты и питомцы
+          name: ByAzen 1.0.36 — Аниме-темы и сохранение сессии
           body: >-
-            Windows x64 portable build: adds image downloads from ByAzen Search, expands search providers, adds a ByAzen dark appearance preference for websites, and introduces new playful SVG pets. Also includes the Electron download manager fix and offline Whisper/Piper.
+            Windows x64 portable build: adds 12 selectable anime wallpapers across Jujutsu Kaisen, Demon Slayer, One Piece and Naruto, with coordinated sidebar backgrounds and a bundled source/credits note. Also includes tab/session restoration, site developer tools, and all previous 1.0.35 features. Fan art remains the property of its respective creators and rights holders; reuse terms are listed in the app and may require separate permission.
           prerelease: true
           files: release/ByAzen.exe
           fail_on_unmatched_files: true

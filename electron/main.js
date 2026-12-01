@@ -8,6 +8,9 @@ const { startServer } = require('../server');
 
 app.setName('ByAzen');
 
+function savedUiPort(){try{const port=Number(JSON.parse(fs.readFileSync(path.join(app.getPath('userData'),'ui-port.json'),'utf8')).port);return Number.isInteger(port)&&port>=1024&&port<=65535?port:0;}catch{return 0;}}
+function rememberUiPort(port){try{const file=path.join(app.getPath('userData'),'ui-port.json'),temporary=`${file}.tmp`;fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(temporary,JSON.stringify({port}));fs.renameSync(temporary,file);}catch{}}
+
 let win = null;
 let server = null;
 const siteViews = new Map();
@@ -206,6 +209,11 @@ function configureSiteSession(session,isPrivate=false,privateOwnerId=null){
   session.setPermissionCheckHandler(()=>false);
 }
 
+function toggleSiteDevTools(contents){
+  if(!contents||contents.isDestroyed())return {ok:false,error:'Нет активной страницы сайта'};
+  try{if(contents.isDevToolsOpened())contents.closeDevTools();else contents.openDevTools({mode:'detach',activate:true});return {ok:true,open:contents.isDevToolsOpened()};}
+  catch(error){return {ok:false,error:String(error?.message||'Не удалось открыть инструменты разработчика').slice(0,180)};}
+}
 function createSiteView(id,isPrivate=false) {
   const view = new WebContentsView({
     webPreferences: {
@@ -223,7 +231,9 @@ function createSiteView(id,isPrivate=false) {
   guest.on('dom-ready',()=>applySiteTheme(guest));
   guest.on('before-input-event',(event,input)=>{
     if(input.type!=='keyDown')return;
-    const key=String(input.key||'').toLowerCase(),ctrl=!!(input.control||input.meta),shift=!!input.shift,alt=!!input.alt;
+    const key=String(input.key||'').toLowerCase();
+    if(key==='f12'&&!input.control&&!input.meta&&!input.alt&&!input.shift){event.preventDefault();toggleSiteDevTools(guest);return;}
+    const ctrl=!!(input.control||input.meta),shift=!!input.shift,alt=!!input.alt;
     let shortcut='';
     if(ctrl&&shift&&key==='r')shortcut='hard-reload';
     else if(ctrl&&shift&&key==='n')shortcut='private-tab';
@@ -296,6 +306,8 @@ ipcMain.on('byazen:site-open', (event, payload = {}) => {
 
 
 function trustedUi(event) { return !!(win && !win.isDestroyed() && event.sender === win.webContents); }
+ipcMain.handle('byazen:page-devtools',(event,id)=>{if(!trustedUi(event))return {ok:false,error:'Недоверенный источник'};return toggleSiteDevTools(pageView(id));});
+ipcMain.handle('byazen:app-devtools',event=>{if(!trustedUi(event))return {ok:false,error:'Недоверенный источник'};return toggleSiteDevTools(win.webContents);});
 ipcMain.handle('byazen:site-appearance',async(event,enabled)=>{
   if(!trustedUi(event)||typeof enabled!=='boolean')return {ok:false};
   siteDarkMode=enabled;nativeTheme.themeSource=enabled?'dark':'system';
@@ -322,6 +334,22 @@ ipcMain.handle('byazen:open-language-settings',event=>{
 ipcMain.handle('byazen:permission-log',event=>trustedUi(event)?websitePermissionLog.slice(0,100):[]);
 ipcMain.handle('byazen:permission-log-clear',event=>{if(!trustedUi(event))return false;websitePermissionLog.length=0;return true;});
 ipcMain.handle('byazen:downloads-list',event=>trustedUi(event)?downloadRecords.filter(x=>!x.privateOwnerId).map(x=>({...x})):[]);
+ipcMain.handle('byazen:session-load',event=>{
+  if(!trustedUi(event))return null;
+  try{
+    const saved=JSON.parse(fs.readFileSync(path.join(app.getPath('userData'),'browser-session.json'),'utf8'));
+    if(!saved||!Array.isArray(saved.tabs))return null;
+    const tabs=saved.tabs.filter(item=>item&&typeof item.url==='string'&&item.url.length<=4096&&(/^(https?:\/\/|byazen:\/\/(?:newtab|vk|search(?:\?[^#]*)?))$/i.test(item.url))).slice(-20).map(item=>({url:item.url,title:typeof item.title==='string'?item.title.slice(0,240):'',pinned:item.pinned===true,group:typeof item.group==='string'?item.group.slice(0,36):''}));
+    if(!tabs.length)return null;
+    return {tabs,activeIndex:Math.max(0,Math.min(tabs.length-1,Number.isInteger(saved.activeIndex)?saved.activeIndex:0))};
+  }catch{return null;}
+});
+ipcMain.handle('byazen:session-save',(event,state)=>{
+  if(!trustedUi(event)||!state||!Array.isArray(state.tabs))return {ok:false};
+  const tabs=state.tabs.filter(item=>item&&typeof item.url==='string'&&item.url.length<=4096&&(/^(https?:\/\/|byazen:\/\/(?:newtab|vk|search(?:\?[^#]*)?))$/i.test(item.url))).slice(-20).map(item=>({url:item.url.slice(0,4096),title:typeof item.title==='string'?item.title.slice(0,240):'',pinned:item.pinned===true,group:typeof item.group==='string'?item.group.slice(0,36):''}));
+  const session={tabs,activeIndex:Math.max(0,Math.min(Math.max(0,tabs.length-1),Number.isInteger(state.activeIndex)?state.activeIndex:0)),savedAt:Date.now()};
+  try{const file=path.join(app.getPath('userData'),'browser-session.json'),temporary=`${file}.tmp`;fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(temporary,JSON.stringify(session));fs.renameSync(temporary,file);return {ok:true};}catch{return {ok:false};}
+});
 ipcMain.handle('byazen:download-link',(event,payload={})=>{if(!trustedUi(event))return {ok:false};const id=Number(payload.id),raw=String(payload.url||'');const contents=pageView(id);if(!contents||raw.length>4096)return {ok:false};let url;try{url=new URL(raw);if(!['http:','https:'].includes(url.protocol)||url.username||url.password)return {ok:false};}catch{return {ok:false};}try{contents.downloadURL(url.href);return {ok:true};}catch{return {ok:false};}});
 ipcMain.handle('byazen:download-image',(event,payload={})=>{
   if(!trustedUi(event))return {ok:false};const id=Number(payload.id),raw=String(payload.url||''),privateMode=payload.private===true;
@@ -539,9 +567,12 @@ if (!app.requestSingleInstanceLock()) {
     loadDownloadHistory();
     Menu.setApplicationMenu(null);
 
-    // Локальный сервер ByAzen на свободном порту
-    server = await startServer(0, '127.0.0.1');
-    const port = server.address().port;
+    // Keep a stable local UI origin so localStorage (settings, bookmarks and open tabs) survives restarts.
+    const rememberedPort=savedUiPort();
+    try{server=await startServer(rememberedPort||0,'127.0.0.1');}
+    catch(error){if(!rememberedPort)throw error;server=await startServer(0,'127.0.0.1');}
+    const port=server.address().port;
+    if(!rememberedPort)rememberUiPort(port);
 
     win = new BrowserWindow({
       width: 1460,
