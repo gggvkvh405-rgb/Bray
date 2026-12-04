@@ -1,9 +1,10 @@
-const { app, BrowserWindow, WebContentsView, shell, Menu, ipcMain, dialog, nativeTheme } = require('electron');
+const { app, BrowserWindow, WebContentsView, shell, Menu, ipcMain, dialog, nativeTheme, session, net } = require('electron');
 const { execFileSync } = require('node:child_process');
 const path = require('path');
 const fs = require('fs');
 const { registerPiperHandlers } = require('./piper');
 const { registerWhisperHandlers } = require('./whisper');
+const { createExtensionManager } = require('./extensions');
 const { startServer } = require('../server');
 
 app.setName('ByAzen');
@@ -13,6 +14,7 @@ function rememberUiPort(port){try{const file=path.join(app.getPath('userData'),'
 
 let win = null;
 let server = null;
+let extensionManager = null;
 const siteViews = new Map();
 const websitePermissionLog=[];
 const configuredSiteSessions=new WeakSet();
@@ -333,6 +335,9 @@ ipcMain.handle('byazen:open-language-settings',event=>{
 });
 ipcMain.handle('byazen:permission-log',event=>trustedUi(event)?websitePermissionLog.slice(0,100):[]);
 ipcMain.handle('byazen:permission-log-clear',event=>{if(!trustedUi(event))return false;websitePermissionLog.length=0;return true;});
+ipcMain.handle('byazen:extensions-list',event=>trustedUi(event)&&extensionManager?extensionManager.getInstalled():[]);
+ipcMain.handle('byazen:extension-install',async(event,input)=>{if(!trustedUi(event)||!extensionManager)return {ok:false,error:'Расширения доступны только в настольной версии.'};try{return {ok:true,extension:await extensionManager.installFromStore(String(input||'').slice(0,1000))};}catch(error){return {ok:false,error:String(error?.message||'Не удалось установить расширение').slice(0,240)};}});
+ipcMain.handle('byazen:extension-remove',(event,id)=>{if(!trustedUi(event)||!extensionManager)return {ok:false,error:'Расширения доступны только в настольной версии.'};try{extensionManager.remove(id);return {ok:true};}catch(error){return {ok:false,error:String(error?.message||'Не удалось удалить расширение').slice(0,200)};}});
 ipcMain.handle('byazen:downloads-list',event=>trustedUi(event)?downloadRecords.filter(x=>!x.privateOwnerId).map(x=>({...x})):[]);
 ipcMain.handle('byazen:session-load',event=>{
   if(!trustedUi(event))return null;
@@ -565,6 +570,8 @@ if (!app.requestSingleInstanceLock()) {
     nativeTheme.themeSource=siteDarkMode?'dark':'system';
     if (process.platform === 'win32') registerWindowsBrowser();
     loadDownloadHistory();
+    extensionManager=createExtensionManager({app,session,net,dialog,getWindow:()=>win});
+    await extensionManager.loadStoredExtensions();
     Menu.setApplicationMenu(null);
 
     // Keep a stable local UI origin so localStorage (settings, bookmarks and open tabs) survives restarts.

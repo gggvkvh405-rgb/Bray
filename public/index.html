@@ -893,6 +893,17 @@ button:disabled,.btn:disabled{opacity:.48;cursor:not-allowed}
         <div class="set-row"><div class="tx"><b>Предупреждать об HTTP-сайтах</b><span>Показывать подтверждение перед незашифрованным соединением</span></div><button class="switch" id="swWarnHttp"></button></div>
         <div class="set-row"><div class="tx"><b>Разрешения сайтов</b><span>По умолчанию запросы веб-сайтов на доступ блокируются</span></div><button class="btn" id="openPermissionLog">Просмотреть журнал</button></div>
       </div>
+      <div class="set-group" id="extensionsSettings">
+        <h4>Расширения</h4>
+        <p class="theme-help">Загружай расширения напрямую из Chrome Web Store. Перед установкой ByAzen покажет запрошенные разрешения. Расширения работают в обычных вкладках, но не в приватных; совместимость Chromium API может отличаться. <a href="https://chromewebstore.google.com/" target="_blank" rel="noopener">Открыть Chrome Web Store</a></p>
+        <form id="extensionInstallForm" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input class="field" id="extensionStoreInput" type="text" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="Ссылка Chrome Web Store или ID расширения" aria-label="Ссылка или ID расширения" style="flex:1;min-width:min(100%,280px)">
+          <button class="btn primary" id="installExtensionBtn" type="submit">Скачать и установить</button>
+        </form>
+        <div id="extensionManagerStatus" class="ai-status" role="status" aria-live="polite"></div>
+        <div id="installedExtensions" style="display:grid;gap:8px;margin-top:10px"></div>
+        <p class="theme-help">Установка доступна в настольной версии ByAzen. Chrome Web Store и сторонние расширения принадлежат их разработчикам; проверяй издателя и разрешения перед установкой.</p>
+      </div>
       <div class="set-group">
         <h4>Фото по коду</h4>
         <p class="photo-code-help">Введи код и нажми «Показать фото». Фото и эффекты встроены в приложение; спрайты эффектов из CC0 Particle Pack от Kenney и работают локально.</p>
@@ -2009,12 +2020,12 @@ document.addEventListener('keydown',event=>{
 });
 $$('.modal-overlay').forEach(o=>{o.setAttribute('aria-hidden','true');o.addEventListener('mousedown',e=>{if(e.target===o&&topModalId()===o.id)closeModal(o.id);});});
 $$('[data-close]').forEach(b=> b.onclick = ()=> closeModal(b.dataset.close));
-$('#setBtn').onclick = ()=> openModal('settingsModal');
+$('#setBtn').onclick = ()=> {openModal('settingsModal');loadExtensionsList();};
 $('#registerBrowserBtn').onclick=async()=>{
   const status=$('#browserRegistrationStatus');status.textContent='Регистрируем обработчики ссылок…';
   try{const result=await window.byazenDesktop?.registerBrowser();if(result?.ok)status.textContent='ByAzen добавлен. В окне Windows найдите ByAzen в списке приложений и назначьте его для HTTP и HTTPS.';else status.textContent=result?.error||'Не удалось зарегистрировать ByAzen.';}catch{status.textContent='Не удалось открыть параметры Windows.';}
 };
-$('#profileBtn').onclick = ()=> openModal('settingsModal');
+$('#profileBtn').onclick = ()=> {openModal('settingsModal');loadExtensionsList();};
 function renderHotkeys(){
   const labels={palette:'Командная палитра',newTab:'Новая вкладка',closeTab:'Закрыть вкладку',focusAddress:'Адресная строка',assistant:'Открыть ИИ',previousTab:'Предыдущая вкладка',reopenClosed:'Восстановить вкладку',sidebar:'Свернуть панель',voiceInput:'Голосовой ввод ИИ'};
   $('#hotkeyList').innerHTML=Object.entries(labels).map(([key,label])=>`<div class="set-row"><div class="tx"><b>${label}</b></div><input class="field hotkey-input" data-hotkey="${key}" readonly value="${escapeHtml(hotkeys[key])}" aria-label="Сочетание: ${label}"></div>`).join('');
@@ -2105,6 +2116,32 @@ $('#photoCodeForm').addEventListener('submit',event=>{
 $('#photoCodeImage').addEventListener('load',()=>window.startPhotoCodeVfx?.($('#photoCodeArt').dataset.effect));
 $('#photoCodeImage').addEventListener('error',()=>{$('#photoCodeStatus').textContent='Не удалось загрузить фотографию.';closeModal('photoCodeModal');});
 // Direct loading is disabled because third-party pages reject iframe embedding.
+async function loadExtensionsList(){
+  const list=$('#installedExtensions'),status=$('#extensionManagerStatus');
+  if(!nativeWebview||!window.byazenDesktop?.getExtensions){list.innerHTML='<div class="empty"><b>Расширения доступны в настольной версии</b><p>Запусти ByAzen для Windows, чтобы загружать расширения из Chrome Web Store.</p></div>';$('#installExtensionBtn').disabled=true;$('#extensionStoreInput').disabled=true;return;}
+  try{
+    const extensions=await window.byazenDesktop.getExtensions();
+    list.innerHTML=extensions.length?extensions.map(item=>`<div class="set-row" style="align-items:flex-start"><div class="tx"><b>${escapeHtml(item.name)} <span style="color:var(--text-3);font-weight:500">v${escapeHtml(item.version)}</span></b><span>${escapeHtml(item.description||'Установлено из Chrome Web Store')}</span></div><button class="btn danger" type="button" data-remove-extension="${escapeHtml(item.id)}">Удалить</button></div>`).join(''):'<div class="empty"><b>Пока нет расширений</b><p>Вставь ссылку на расширение из Chrome Web Store выше.</p></div>';
+  }catch{status.textContent='Не удалось получить список расширений.';}
+}
+$('#extensionInstallForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!nativeWebview||!window.byazenDesktop?.installExtension){$('#extensionManagerStatus').textContent='Установка доступна только в настольной версии.';return;}
+  const input=$('#extensionStoreInput'),button=$('#installExtensionBtn'),status=$('#extensionManagerStatus');
+  if(!input.value.trim()){status.textContent='Вставь ссылку из Chrome Web Store или ID расширения.';input.focus();return;}
+  button.disabled=true;status.textContent='Загружаю пакет и проверяю подпись Chrome Web Store…';
+  try{const result=await window.byazenDesktop.installExtension(input.value.trim());if(!result?.ok){status.textContent=result?.error||'Не удалось установить расширение.';return;}input.value='';status.textContent=`${result.extension.name} установлено. Обнови уже открытые страницы, чтобы расширение заработало на них.`;await loadExtensionsList();}
+  catch{status.textContent='Ошибка загрузки. Проверь соединение и ссылку Chrome Web Store.';}
+  finally{button.disabled=false;}
+});
+$('#installedExtensions').addEventListener('click',async event=>{
+  const button=event.target.closest('[data-remove-extension]');if(!button)return;
+  const id=button.dataset.removeExtension;
+  if(!confirm('Удалить это расширение из ByAzen?'))return;
+  button.disabled=true;
+  try{const result=await window.byazenDesktop.removeExtension(id);if(!result?.ok){$('#extensionManagerStatus').textContent=result?.error||'Не удалось удалить расширение.';return;}$('#extensionManagerStatus').textContent='Расширение удалено.';await loadExtensionsList();}
+  catch{$('#extensionManagerStatus').textContent='Не удалось удалить расширение.';}
+});
 $('#swRecent').onclick = ()=>{ settings.showRecent=!settings.showRecent; saveSettings(); renderSettings(); renderRecent(); };
 $('#swSiteDark').onclick=async()=>{if(siteAppearanceBusy)return;siteAppearanceBusy=true;const control=$('#swSiteDark'),previous=settings.siteDarkMode;control.disabled=true;settings.siteDarkMode=!previous;renderSettings();try{const applied=await syncSiteAppearance();if(!applied){settings.siteDarkMode=previous;await syncSiteAppearance();renderSettings();toast('Не удалось изменить оформление сайтов; настройка восстановлена');return;}saveSettings();toast(settings.siteDarkMode?'Тёмное оформление сайтов включено':'Внешний вид сайтов — по системе');}finally{siteAppearanceBusy=false;control.disabled=false;}};
 $('#swAiPageActions').onclick=()=>{store.set('aiPageActionsAllowed',store.get('aiPageActionsAllowed',true)===false);renderSettings();};
