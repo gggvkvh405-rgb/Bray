@@ -83,6 +83,22 @@ pub fn normalize_nav_url(raw: &str) -> Result<String, ByazenError> {
         }
         return Ok(raw.to_string());
     }
+    // Scheme WITHOUT `//` (e.g. `javascript:alert(1)`, `data:…`, `mailto:…`).
+    // A trailing all-digit tail (`localhost:3000`) is a host:port, not a scheme.
+    if let Some(idx) = raw.find(':') {
+        let (head, tail) = (&raw[..idx], &raw[idx + 1..]);
+        let scheme_like = head.chars().next().is_some_and(|c| c.is_ascii_alphabetic())
+            && head
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '.' | '-'));
+        if scheme_like && !tail.is_empty() && !tail.chars().all(|c| c.is_ascii_digit()) {
+            if !is_allowed_scheme(head) {
+                return Err(ByazenError::UnsupportedScheme(head.to_string()));
+            }
+            // Allowed scheme without `//` — pass through unchanged.
+            return Ok(raw.to_string());
+        }
+    }
     if looks_like_host(raw) {
         return Ok(format!("https://{}", raw));
     }
