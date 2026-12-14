@@ -1,0 +1,44 @@
+=== job: test-linux, exit=101 ===
+--- which cargo ---
+/home/runner/.cargo/bin/cargo
+--- cargo --version ---
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+--- cargo-test.log ---
+[1m[33mwarning[0m[1m: unused field `repository` in `workspace.package`[0m
+  [1m[94m--> [0mCargo.toml:16:1
+   [1m[94m|[0m
+[1m[94m16[0m [1m[94m|[0m repository = "https://github.com/gggvkvh405-rgb/Bray"
+   [1m[94m|[0m [1m[33m^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: `cargo::unused_workspace_package_fields` is set to `warn` by default
+[1m[96mhelp[0m: consider removing the field `workspace.package.repository`
+[1m[33mwarning[0m: workspace (manifest) generated 1 warning
+[1m[92m   Compiling[0m byazen-core v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-core)
+[1m[92m   Compiling[0m byazen-downloads v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-downloads)
+[1m[92m   Compiling[0m byazen-network v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-network)
+[1m[92m   Compiling[0m byazen-ipc v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-ipc)
+[1m[92m   Compiling[0m byazen-storage v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-storage)
+[1m[91merror[E0603][0m[1m: struct import `ReminderId` is private[0m
+  [1m[94m--> [0mcrates/byazen-storage/src/lib.rs:22:31
+   [1m[94m|[0m
+[1m[94m22[0m [1m[94m|[0m pub use reminders::{Reminder, ReminderId, ReminderState, ReminderStore};
+   [1m[94m|[0m                               [1m[91m^^^^^^^^^^[0m [1m[91mprivate struct import[0m
+   [1m[94m|[0m
+[1m[92mnote[0m: the struct import `ReminderId` is defined here...
+  [1m[94m--> [0mcrates/byazen-storage/src/reminders.rs:9:5
+   [1m[94m|[0m
+[1m[94m 9[0m [1m[94m|[0m use byazen_core::ids::ReminderId;
+   [1m[94m|[0m     [1m[92m^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1m[92mnote[0m: ...and refers to the struct `ReminderId` which is defined here
+  [1m[94m--> [0mcrates/byazen-core/src/ids.rs:9:9
+   [1m[94m|[0m
+[1m[94m 9[0m [1m[94m|[0m         pub struct $name(u64);
+   [1m[94m|[0m         [1m[92m^^^^^^^^^^^^^^^^^^^^^^[0m [1m[92myou could import this directly[0m
+[1m[94m...[0m
+[1m[94m35[0m [1m[94m|[0m id_newtype!(ReminderId);
+   [1m[94m|[0m [1m[94m-----------------------[0m [1m[94min this macro invocation[0m
+   [1m[94m= [0m[1mnote[0m: this error originates in the macro `id_newtype` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+[1mFor more information about this error, try `rustc --explain E0603`.[0m
+[1m[91merror[0m: could not compile `byazen-storage` (lib) due to 1 previous error
+[1m[33mwarning[0m: build failed, waiting for other jobs to finish...
