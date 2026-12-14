@@ -21,6 +21,8 @@ jobs:
       - name: cargo test --workspace
         working-directory: rust
         shell: bash
+        env:
+          CARGO_TERM_COLOR: never
         run: |
           set -o pipefail
           status=0
@@ -57,6 +59,8 @@ jobs:
       - name: test, build, smoke — with failure report
         working-directory: rust
         shell: bash
+        env:
+          CARGO_TERM_COLOR: never
         run: |
           set -o pipefail
           status=0

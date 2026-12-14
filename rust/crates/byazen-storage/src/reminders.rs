@@ -6,7 +6,7 @@
 //! time has actually passed — no early fires.
 
 use crate::StorageError;
-use byazen_core::ids::ReminderId;
+pub use byazen_core::ids::ReminderId;
 use byazen_core::url::normalize_nav_url;
 use std::collections::BTreeMap;
 
