@@ -6,6 +6,11 @@ on:
       - arena/6fa7c07e-bray
   workflow_dispatch:
 
+# The failure path commits ci-failure-report.txt back to the branch so the
+# audit sandbox (which cannot read Actions logs) can diagnose build errors.
+permissions:
+  contents: write
+
 jobs:
   # Fast feedback: compile + full test suite on Linux.
   test-linux:
@@ -18,13 +23,29 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          cargo test --workspace 2>&1 | tee cargo-test.log || {
+          status=0
+          cargo test --workspace 2>&1 | tee cargo-test.log || status=$?
+          if [ "$status" -ne 0 ]; then
             awk '
               /^error(\[|:)/ { e++; if (e==1) { print "::error::" $0; c=14 } else if (e<=20) { print "::error::" $0 } next }
               c>0 && /^ / { print "::error::" $0; c-- }
-            ' cargo-test.log | head -45
-            exit 1
-          }
+            ' cargo-test.log | head -45 || true
+            {
+              echo "=== job: test-linux, exit=$status ==="
+              echo "--- which cargo ---"; which cargo || true
+              echo "--- cargo --version ---"; cargo --version 2>&1 || true
+              echo "--- cargo-test.log ---"; cat cargo-test.log 2>&1 || true
+            } > ci-failure-report.txt
+            cd ..
+            git config user.name "ci-bot"
+            git config user.email "ci-bot@users.noreply.github.com"
+            git add ci-failure-report.txt
+            if ! git diff --cached --quiet; then
+              git commit -m "ci: failure report (test-linux) [skip ci]"
+              git push || true
+            fi
+            exit $status
+          fi
 
   # The actual deliverable: Windows .exe + tests + smoke run.
   build-windows-exe:
@@ -38,13 +59,29 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          cargo test --workspace 2>&1 | tee cargo-test.log || {
+          status=0
+          cargo test --workspace 2>&1 | tee cargo-test.log || status=$?
+          if [ "$status" -ne 0 ]; then
             awk '
               /^error(\[|:)/ { e++; if (e==1) { print "::error::" $0; c=14 } else if (e<=20) { print "::error::" $0 } next }
               c>0 && /^ / { print "::error::" $0; c-- }
-            ' cargo-test.log | head -45
-            exit 1
-          }
+            ' cargo-test.log | head -45 || true
+            {
+              echo "=== job: build-windows-exe, exit=$status ==="
+              echo "--- which cargo ---"; which cargo || true
+              echo "--- cargo --version ---"; cargo --version 2>&1 || true
+              echo "--- cargo-test.log ---"; cat cargo-test.log 2>&1 || true
+            } > ci-failure-report.txt
+            cd ..
+            git config user.name "ci-bot"
+            git config user.email "ci-bot@users.noreply.github.com"
+            git add ci-failure-report.txt
+            if ! git diff --cached --quiet; then
+              git commit -m "ci: failure report (build-windows-exe) [skip ci]"
+              git push || true
+            fi
+            exit $status
+          fi
 
       - name: Build release exe
         working-directory: rust
