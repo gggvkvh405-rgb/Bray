@@ -5,12 +5,12 @@
 cargo 1.100.1 (3acc79c0c 2026-11-05)
 --- cargo-test.log ---
    Compiling byazen-core v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-core)
-   Compiling byazen-network v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-network)
    Compiling byazen-downloads v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-downloads)
+   Compiling byazen-network v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-network)
    Compiling byazen-ipc v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-ipc)
    Compiling byazen-storage v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-storage)
    Compiling byazen-cli v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-cli)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.21s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.96s
      Running unittests src/main.rs (target/debug/build/byazen-cli/224ae241c96e8c2d/out/byazen-224ae241c96e8c2d)
 
 running 0 tests
@@ -20,61 +20,98 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running unittests src/lib.rs (target/debug/build/byazen-core/127626de378edf0d/out/byazen_core-127626de378edf0d)
 
 running 27 tests
-test bookmarks::tests::remove_works ... ok
 test bookmarks::tests::add_and_find ... ok
-test bookmarks::tests::rejects_unsafe_url ... FAILED
 test bookmarks::tests::ids_stay_unique_after_remove ... ok
-test engine::tests::unsupported_capability_fails_closed ... ok
-test history::tests::internal_pages_not_recorded ... ok
+test bookmarks::tests::rejects_unsafe_url ... ok
+test bookmarks::tests::remove_works ... ok
 test engine::tests::fake_engine_basics ... ok
-test history::tests::cap_is_enforced ... ok
 test history::tests::dedup_collapses_variants ... ok
+test engine::tests::unsupported_capability_fails_closed ... ok
+test history::tests::cap_is_enforced ... ok
+test history::tests::internal_pages_not_recorded ... ok
 test ids::tests::ids_roundtrip ... ok
-test ids::tests::alloc_is_monotonic ... ok
-test history::tests::recent_unique_dedups_across_history ... ok
-test profile::tests::private_profile_cannot_persist ... ok
 test search::tests::roundtrip_keys ... ok
-test tab::tests::navigating_truncates_forward_history ... ok
-test tab::tests::open_starts_loading ... ok
+test history::tests::recent_unique_dedups_across_history ... ok
+test ids::tests::alloc_is_monotonic ... ok
+test profile::tests::private_profile_cannot_persist ... ok
 test search::tests::search_urls_are_https_and_encoded ... ok
+test tab::tests::open_starts_loading ... ok
+test tab::tests::rejects_unsafe_navigation ... ok
 test tab::tests::back_forward_state_machine ... ok
-test tab::tests::rejects_unsafe_navigation ... FAILED
+test url::tests::bare_host_upgrades_to_https ... ok
+test tab::tests::navigating_truncates_forward_history ... ok
 test url::tests::canonical_key_collapses_scheme_case_and_slash ... ok
 test url::tests::internal_scheme_passthrough ... ok
+test url::tests::redacts_secrets ... ok
 test url::tests::redact_keeps_non_http_untouched ... ok
 test url::tests::rejects_crlf_and_overlength ... ok
-test url::tests::rejects_unsafe_schemes ... FAILED
-test url::tests::bare_host_upgrades_to_https ... ok
-test url::tests::redacts_secrets ... ok
+test url::tests::rejects_unsafe_schemes ... ok
 test url::tests::strips_credentials ... ok
 
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/byazen-downloads/58ba15029949bdb1/out/byazen_downloads-58ba15029949bdb1)
+
+running 20 tests
+test queue::tests::bytes_rejected_when_not_active ... ok
+test queue::tests::failed_can_retry ... ok
+test queue::tests::lifecycle_transitions_enforced ... ok
+test queue::tests::enqueue_sanitises_name_and_url ... ok
+test queue::tests::log_snapshot_redacts ... ok
+test queue::tests::rejects_non_http_urls ... ok
+test queue::tests::resume_gated_by_server_support ... ok
+test queue::tests::unknown_id_is_error ... ok
+test sanitize::tests::blocks_absolute_and_dotdot_in_save_path ... ok
+test sanitize::tests::forbids_special_chars ... ok
+test queue::tests::traversal_filename_neutralised ... ok
+test sanitize::tests::length_capped_preserving_ext ... ok
+test sanitize::tests::empty_fallback ... ok
+test sanitize::tests::trailing_dots_spaces_trimmed ... ok
+test state::tests::happy_path ... ok
+test sanitize::tests::reserved_names_neutralised ... ok
+test sanitize::tests::strips_traversal ... ok
+test state::tests::illegal_transitions_fail_closed ... ok
+test state::tests::resume_requires_server_support_and_progress ... ok
+test state::tests::pause_resume_cycle ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/byazen-ipc/1138b3ab78037caa/out/byazen_ipc-1138b3ab78037caa)
+
+running 5 tests
+test policy::tests::command_names_stable ... ok
+test policy::tests::site_is_denied_everything ... ok
+test policy::tests::trusted_webview_allowed_for_normal_but_not_security_cmds ... ok
+test policy::tests::version_mismatch_rejected ... ok
+test policy::tests::redaction_hides_secrets ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/byazen-network/977cfe6386320d62/out/byazen_network-977cfe6386320d62)
+
+running 9 tests
+test proxy::tests::custom_requires_url ... ok
+test proxy::tests::default_is_off ... ok
+test proxy::tests::custom_url_validated ... ok
+test proxy::tests::switching_back_to_off_disables ... ok
+test proxy::tests::log_line_redacts_credentials ... ok
+test ssrf::tests::proxy_target_checks ... ok
+test ssrf::tests::allows_public_hosts ... FAILED
+test ssrf::tests::blocks_private_and_local_hosts ... ok
+test ssrf::tests::errors_never_leak_the_url ... ok
+
 failures:
 
----- bookmarks::tests::rejects_unsafe_url stdout ----
+---- ssrf::tests::allows_public_hosts stdout ----
 
-thread 'bookmarks::tests::rejects_unsafe_url' (2625) panicked at crates/byazen-core/src/bookmarks.rs:100:9:
-assertion failed: matches!(BookmarkStore::new().add("javascript:alert(1)", "x", 1),
-    Err(ByazenError::UnsupportedScheme(_)))
+thread 'ssrf::tests::allows_public_hosts' (2470) panicked at crates/byazen-network/src/ssrf.rs:244:13:
+should allow "172.20.10.5"
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
----- tab::tests::rejects_unsafe_navigation stdout ----
-
-thread 'tab::tests::rejects_unsafe_navigation' (2641) panicked at crates/byazen-core/src/tab.rs:158:9:
-assertion failed: matches!(t.navigate("javascript:alert(1)"),
-    Err(ByazenError::UnsupportedScheme(_)))
-
----- url::tests::rejects_unsafe_schemes stdout ----
-
-thread 'url::tests::rejects_unsafe_schemes' (2648) panicked at crates/byazen-core/src/url.rs:195:9:
-assertion failed: matches!(normalize_nav_url("javascript:alert(1)"),
-    Err(ByazenError::UnsupportedScheme(_)))
-
 
 failures:
-    bookmarks::tests::rejects_unsafe_url
-    tab::tests::rejects_unsafe_navigation
-    url::tests::rejects_unsafe_schemes
+    ssrf::tests::allows_public_hosts
 
-test result: FAILED. 24 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-error: test failed, to rerun pass `-p byazen-core --lib`
+error: test failed, to rerun pass `-p byazen-network --lib`
