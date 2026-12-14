@@ -4,41 +4,77 @@
 --- cargo --version ---
 cargo 1.100.1 (3acc79c0c 2026-11-05)
 --- cargo-test.log ---
-[1m[33mwarning[0m[1m: unused field `repository` in `workspace.package`[0m
-  [1m[94m--> [0mCargo.toml:16:1
-   [1m[94m|[0m
-[1m[94m16[0m [1m[94m|[0m repository = "https://github.com/gggvkvh405-rgb/Bray"
-   [1m[94m|[0m [1m[33m^^^^^^^^^^[0m
-   [1m[94m|[0m
-   [1m[94m= [0m[1mnote[0m: `cargo::unused_workspace_package_fields` is set to `warn` by default
-[1m[96mhelp[0m: consider removing the field `workspace.package.repository`
-[1m[33mwarning[0m: workspace (manifest) generated 1 warning
-[1m[92m   Compiling[0m byazen-core v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-core)
-[1m[92m   Compiling[0m byazen-downloads v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-downloads)
-[1m[92m   Compiling[0m byazen-network v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-network)
-[1m[92m   Compiling[0m byazen-ipc v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-ipc)
-[1m[92m   Compiling[0m byazen-storage v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-storage)
-[1m[91merror[E0603][0m[1m: struct import `ReminderId` is private[0m
-  [1m[94m--> [0mcrates/byazen-storage/src/lib.rs:22:31
-   [1m[94m|[0m
-[1m[94m22[0m [1m[94m|[0m pub use reminders::{Reminder, ReminderId, ReminderState, ReminderStore};
-   [1m[94m|[0m                               [1m[91m^^^^^^^^^^[0m [1m[91mprivate struct import[0m
-   [1m[94m|[0m
-[1m[92mnote[0m: the struct import `ReminderId` is defined here...
-  [1m[94m--> [0mcrates/byazen-storage/src/reminders.rs:9:5
-   [1m[94m|[0m
-[1m[94m 9[0m [1m[94m|[0m use byazen_core::ids::ReminderId;
-   [1m[94m|[0m     [1m[92m^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
-[1m[92mnote[0m: ...and refers to the struct `ReminderId` which is defined here
-  [1m[94m--> [0mcrates/byazen-core/src/ids.rs:9:9
-   [1m[94m|[0m
-[1m[94m 9[0m [1m[94m|[0m         pub struct $name(u64);
-   [1m[94m|[0m         [1m[92m^^^^^^^^^^^^^^^^^^^^^^[0m [1m[92myou could import this directly[0m
-[1m[94m...[0m
-[1m[94m35[0m [1m[94m|[0m id_newtype!(ReminderId);
-   [1m[94m|[0m [1m[94m-----------------------[0m [1m[94min this macro invocation[0m
-   [1m[94m= [0m[1mnote[0m: this error originates in the macro `id_newtype` (in Nightly builds, run with -Z macro-backtrace for more info)
+   Compiling byazen-core v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-core)
+   Compiling byazen-network v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-network)
+   Compiling byazen-downloads v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-downloads)
+   Compiling byazen-ipc v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-ipc)
+   Compiling byazen-storage v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-storage)
+   Compiling byazen-cli v0.1.0 (/home/runner/work/Bray/Bray/rust/crates/byazen-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.21s
+     Running unittests src/main.rs (target/debug/build/byazen-cli/224ae241c96e8c2d/out/byazen-224ae241c96e8c2d)
 
-[1mFor more information about this error, try `rustc --explain E0603`.[0m
-[1m[91merror[0m: could not compile `byazen-storage` (lib) due to 1 previous error
-[1m[33mwarning[0m: build failed, waiting for other jobs to finish...
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/byazen-core/127626de378edf0d/out/byazen_core-127626de378edf0d)
+
+running 27 tests
+test bookmarks::tests::remove_works ... ok
+test bookmarks::tests::add_and_find ... ok
+test bookmarks::tests::rejects_unsafe_url ... FAILED
+test bookmarks::tests::ids_stay_unique_after_remove ... ok
+test engine::tests::unsupported_capability_fails_closed ... ok
+test history::tests::internal_pages_not_recorded ... ok
+test engine::tests::fake_engine_basics ... ok
+test history::tests::cap_is_enforced ... ok
+test history::tests::dedup_collapses_variants ... ok
+test ids::tests::ids_roundtrip ... ok
+test ids::tests::alloc_is_monotonic ... ok
+test history::tests::recent_unique_dedups_across_history ... ok
+test profile::tests::private_profile_cannot_persist ... ok
+test search::tests::roundtrip_keys ... ok
+test tab::tests::navigating_truncates_forward_history ... ok
+test tab::tests::open_starts_loading ... ok
+test search::tests::search_urls_are_https_and_encoded ... ok
+test tab::tests::back_forward_state_machine ... ok
+test tab::tests::rejects_unsafe_navigation ... FAILED
+test url::tests::canonical_key_collapses_scheme_case_and_slash ... ok
+test url::tests::internal_scheme_passthrough ... ok
+test url::tests::redact_keeps_non_http_untouched ... ok
+test url::tests::rejects_crlf_and_overlength ... ok
+test url::tests::rejects_unsafe_schemes ... FAILED
+test url::tests::bare_host_upgrades_to_https ... ok
+test url::tests::redacts_secrets ... ok
+test url::tests::strips_credentials ... ok
+
+failures:
+
+---- bookmarks::tests::rejects_unsafe_url stdout ----
+
+thread 'bookmarks::tests::rejects_unsafe_url' (2625) panicked at crates/byazen-core/src/bookmarks.rs:100:9:
+assertion failed: matches!(BookmarkStore::new().add("javascript:alert(1)", "x", 1),
+    Err(ByazenError::UnsupportedScheme(_)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tab::tests::rejects_unsafe_navigation stdout ----
+
+thread 'tab::tests::rejects_unsafe_navigation' (2641) panicked at crates/byazen-core/src/tab.rs:158:9:
+assertion failed: matches!(t.navigate("javascript:alert(1)"),
+    Err(ByazenError::UnsupportedScheme(_)))
+
+---- url::tests::rejects_unsafe_schemes stdout ----
+
+thread 'url::tests::rejects_unsafe_schemes' (2648) panicked at crates/byazen-core/src/url.rs:195:9:
+assertion failed: matches!(normalize_nav_url("javascript:alert(1)"),
+    Err(ByazenError::UnsupportedScheme(_)))
+
+
+failures:
+    bookmarks::tests::rejects_unsafe_url
+    tab::tests::rejects_unsafe_navigation
+    url::tests::rejects_unsafe_schemes
+
+test result: FAILED. 24 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p byazen-core --lib`
