@@ -6,6 +6,7 @@ members = [
     "crates/byazen-downloads",
     "crates/byazen-storage",
     "crates/byazen-network",
+    "crates/byazen-cli",
 ]
 
 [workspace.package]

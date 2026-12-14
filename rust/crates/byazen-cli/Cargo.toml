@@ -1,0 +1,15 @@
+[package]
+name = "byazen-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ByAzen diagnostic CLI (produces byazen.exe) — exercises SSRF guard, sanitisation, redaction, search routing."
+
+[dependencies]
+byazen-core = { path = "../byazen-core" }
+byazen-network = { path = "../byazen-network" }
+byazen-downloads = { path = "../byazen-downloads" }
+
+[[bin]]
+name = "byazen"
+path = "src/main.rs"

@@ -1,0 +1,59 @@
+name: windows-exe
+
+on:
+  push:
+    branches:
+      - arena/6fa7c07e-bray
+  workflow_dispatch:
+
+jobs:
+  # Fast feedback: compile + full test suite on Linux.
+  test-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo test --workspace
+        working-directory: rust
+        run: cargo test --workspace
+
+  # The actual deliverable: Windows .exe + tests + smoke run.
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: cargo test --workspace
+        working-directory: rust
+        run: cargo test --workspace
+
+      - name: Build release exe
+        working-directory: rust
+        run: cargo build --release -p byazen-cli
+
+      - name: Smoke-run the exe (incl. expected policy deny)
+        working-directory: rust
+        shell: pwsh
+        run: |
+          ./target/release/byazen.exe version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./target/release/byazen.exe ssrf https://example.com/data.json
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./target/release/byazen.exe sanitize "../../etc/passwd"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./target/release/byazen.exe search duck rust lang
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          # SSRF deny must fail closed with exit code 2
+          ./target/release/byazen.exe ssrf http://127.0.0.1:8080/
+          if ($LASTEXITCODE -ne 2) { Write-Error "expected exit code 2 for loopback"; exit 1 }
+          Write-Host "smoke OK"
+          # pwsh step exit code follows $LASTEXITCODE (2 from the deny above) — reset it
+          exit 0
+
+      - name: Upload exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: byazen-cli-windows-x64
+          path: rust/target/release/byazen.exe
+          if-no-files-found: error
