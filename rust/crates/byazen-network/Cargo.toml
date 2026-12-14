@@ -1,0 +1,9 @@
+[package]
+name = "byazen-network"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Network policy: SSRF guard for backend fetches, proxy config, timeouts (ТЗ §5.1, threats A2/A5)."
+
+[dependencies]
+byazen-core = { path = "../byazen-core" }

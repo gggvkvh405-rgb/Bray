@@ -1,0 +1,9 @@
+[package]
+name = "byazen-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Storage layer: schema, validated settings, collections and reminders (ТЗ §2.3/§2.6 + full-scope blocks)."
+
+[dependencies]
+byazen-core = { path = "../byazen-core" }

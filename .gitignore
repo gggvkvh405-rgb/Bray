@@ -5,6 +5,8 @@ node_modules/
 release/
 dist/
 out/
+target/
+rust/**/target/
 *.exe
 
 # caches & logs

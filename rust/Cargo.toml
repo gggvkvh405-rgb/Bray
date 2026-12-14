@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/byazen-core",
+    "crates/byazen-ipc",
+    "crates/byazen-downloads",
+    "crates/byazen-storage",
+    "crates/byazen-network",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/gggvkvh405-rgb/Bray"

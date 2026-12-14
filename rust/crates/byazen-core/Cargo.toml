@@ -1,0 +1,8 @@
+[package]
+name = "byazen-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Engine-agnostic core domain models and state machines for the ByAzen Rust port (prototype, Этап 0)."
+
+[dependencies]

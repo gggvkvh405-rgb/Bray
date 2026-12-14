@@ -1,0 +1,9 @@
+[package]
+name = "byazen-ipc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Typed, versioned, sender-validated IPC contract for ByAzen (ТЗ §3.3)."
+
+[dependencies]
+byazen-core = { path = "../byazen-core" }
