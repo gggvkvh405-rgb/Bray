@@ -118,3 +118,21 @@ jobs:
           name: byazen-cli-windows-x64
           path: rust/target/release/byazen.exe
           if-no-files-found: error
+
+      # Second delivery channel: the audit sandbox cannot fetch artifacts
+      # (blob.core.windows.net is outside its network allowlist), so the exe
+      # is committed to the branch and pulled from there.
+      - name: Commit exe into repo
+        working-directory: rust
+        shell: bash
+        run: |
+          mkdir -p ../dist
+          cp target/release/byazen.exe ../dist/byazen.exe
+          cd ..
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add -f dist/byazen.exe
+          if ! git diff --cached --quiet; then
+            git commit -m "ci: deliver byazen.exe [skip ci]"
+            git push || true
+          fi
